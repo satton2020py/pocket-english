@@ -185,7 +185,7 @@ fun PracticeScreen(
                     },
                     caption = when {
                         listening == null -> "マイクを押して、英語で言ってみよう"
-                        listening.partial.isEmpty() -> "聞いています…"
+                        listening.partial.isEmpty() -> "聞いています…言い終わったら ■ を押してください"
                         else -> listening.partial
                     },
                     micEnabled = state.phrase != null,

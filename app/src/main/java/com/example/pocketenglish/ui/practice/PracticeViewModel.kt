@@ -15,7 +15,6 @@ import com.example.pocketenglish.model.Phrase
 import com.example.pocketenglish.model.PhraseCategory
 import com.example.pocketenglish.tts.TtsManager
 import com.example.pocketenglish.tts.TtsStatus
-import com.example.pocketenglish.ui.listening.EnglishSpeechInput
 import com.example.pocketenglish.ui.listening.HearingError
 import com.example.pocketenglish.ui.listening.HearingState
 import kotlinx.coroutines.channels.Channel
@@ -95,8 +94,10 @@ class PracticeViewModel(
     /** 聞き取りの失敗（スナックバーで1回だけ知らせる）。 */
     val hearingErrors: Flow<HearingError> = _hearingErrors.receiveAsFlow()
 
-    private val speechInput = EnglishSpeechInput(
+    private val speechInput = PracticeSpeechInput(
         context = context,
+        // お手本を全部言えた時点で、黙るのを待たずに判定する
+        isComplete = { heard -> currentPhrase()?.let { SpeechMatcher.score(it.english, heard).percent == 100 } ?: true },
         deliverResult = { heard -> onHeard(heard) },
         deliverError = { _hearingErrors.trySend(it) },
     )
@@ -219,14 +220,18 @@ class PracticeViewModel(
         speechInput.start()
     }
 
-    /** 話し終わるのを待たずに判定する。 */
+    /** ■ が押された：言い終わったので判定する。 */
     fun stopListening() {
-        speechInput.stopListening()
+        speechInput.finish()
+    }
+
+    private fun currentPhrase(): Phrase? {
+        val s = session.value
+        return deckOf(s).getOrNull(s.index)
     }
 
     private fun onHeard(heard: String) {
-        val s = session.value
-        val phrase = deckOf(s).getOrNull(s.index) ?: return
+        val phrase = currentPhrase() ?: return
         session.update { it.copy(score = SpeechMatcher.score(phrase.english, heard)) }
     }
 
