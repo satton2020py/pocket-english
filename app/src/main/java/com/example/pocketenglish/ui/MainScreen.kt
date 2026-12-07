@@ -8,10 +8,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Hearing
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Hearing
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +39,7 @@ import com.example.pocketenglish.ui.interpreter.InterpreterScreen
 import com.example.pocketenglish.ui.listening.ListeningScreen
 import com.example.pocketenglish.ui.phrase.PhraseScreen
 import com.example.pocketenglish.ui.phrase.ShowToStaffOverlay
+import com.example.pocketenglish.ui.practice.PracticeScreen
 import kotlinx.coroutines.launch
 
 /** 選択中のタブは塗りつぶし、それ以外は線だけのアイコンにする（Android・iPhone共通の見せ方）。 */
@@ -45,6 +48,7 @@ enum class AppTab(val label: String, val selectedIcon: ImageVector, val icon: Im
     AI_CHAT("AI会話", Icons.Filled.Forum, Icons.Outlined.Forum),
     INTERPRETER("瞬間通訳", Icons.Filled.Translate, Icons.Outlined.Translate),
     LISTENING("聞き取り", Icons.Filled.Hearing, Icons.Outlined.Hearing),
+    PRACTICE("練習", Icons.Filled.RecordVoiceOver, Icons.Outlined.RecordVoiceOver),
 }
 
 @Composable
@@ -97,6 +101,7 @@ fun MainScreen() {
                 AppTab.AI_CHAT -> ChatScreen(showMessage = showMessage, modifier = contentModifier)
                 AppTab.INTERPRETER -> InterpreterScreen(showMessage = showMessage, modifier = contentModifier)
                 AppTab.LISTENING -> ListeningScreen(showMessage = showMessage, modifier = contentModifier)
+                AppTab.PRACTICE -> PracticeScreen(showMessage = showMessage, modifier = contentModifier)
             }
         }
         showingPhraseId?.let { id ->
