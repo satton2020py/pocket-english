@@ -89,8 +89,15 @@ class TtsManager(context: Context) {
      * 英文を読み上げる。再生中の音声は中断して新しい音声を優先する（連打しても詰まらない）。
      * @return 再生を開始（または初期化待ちで予約）できたら true
      */
-    fun speak(text: String, utteranceId: String, slow: Boolean = false): Boolean {
-        val utterance = PendingUtterance(text, utteranceId, if (slow) SLOW_RATE else NORMAL_RATE)
+    fun speak(text: String, utteranceId: String, slow: Boolean = false): Boolean =
+        speakAtRate(text, utteranceId, if (slow) SLOW_RATE else NORMAL_RATE)
+
+    /**
+     * 速さを指定して読み上げる（練習タブの速度切り替え用）。1.0f が標準の速さ。
+     * @return 再生を開始（または初期化待ちで予約）できたら true
+     */
+    fun speakAtRate(text: String, utteranceId: String, rate: Float): Boolean {
+        val utterance = PendingUtterance(text, utteranceId, rate)
         return when (_status.value) {
             TtsStatus.Ready -> speakNow(utterance)
             TtsStatus.Initializing -> {
